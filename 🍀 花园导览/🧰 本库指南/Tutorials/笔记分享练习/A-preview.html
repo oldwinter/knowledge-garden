@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="color-scheme" content="light">
+<title>一页成稿 · 五分钟写作练习</title>
+<style>
+:root{--ink:#193e37;--text:#223d37;--light:#52655e;--accent:#b74526;--rule:#cdd5c9;--wash:#f6f5ed;--sheet:#fffefa;--song:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",SimSun,serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);background:var(--wash);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,p{margin:0}
+svg{display:block;flex:none}
+button,textarea{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;min-height:44px;padding:9px 15px;border:1px solid transparent;background:transparent;border-radius:8px;font-size:15px;font-weight:550;white-space:nowrap}
+button:hover{background:#e5eae0}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #936233;outline-offset:3px}
+button:active{transform:translateY(1px)}
+button svg,.lock,.watch{width:19px;height:19px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.primary{color:#fffef6;background:var(--ink);padding-inline:21px}
+.primary:hover{background:#285d50}
+.secondary{border-color:#b8c6bb}
+.shell{width:min(1196px,91%);margin:auto}
+nav,nav>div,.lock-text,.brand,.tag,.paperhead,.bar,.actions,.topline,footer,.row,.status{display:flex;align-items:center}
+nav{justify-content:space-between;padding:23px 0 18px;border-bottom:1px solid var(--rule)}
+.brand{font:900 29px/1 var(--song);letter-spacing:.05em;color:var(--ink);gap:11px}
+.stamp{width:37px;height:38px}
+.tag,.lock-text{gap:7px;font-size:14px;color:var(--light)}
+.tag{margin-left:22px;border-left:1px solid #bdc7bc;padding-left:22px}
+.intro{position:relative;display:flex;align-items:center;justify-content:space-between;padding:25px 0 26px;gap:10px}
+.intro>div{position:relative;z-index:1}
+h1{font:800 clamp(34px,3.45vw,50px)/1.32 var(--song);letter-spacing:.025em;color:var(--ink)}
+h1 em{color:var(--accent);font-style:normal}
+.intro p{margin-top:10px;font-size:16px;letter-spacing:.01em;color:#465c54}
+.scene{width:35%;max-width:423px;flex:none;margin:-23px 0 -18px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.01fr);gap:clamp(26px,4vw,64px);align-items:start}
+.entry{padding-top:3px}
+.row{align-items:flex-start;gap:14px}
+.kicker{flex-shrink:0;display:flex;align-items:center;gap:7px;line-height:1.6;letter-spacing:.035em;color:var(--tone);font-size:18px;font-weight:700}
+.num{font:italic 700 19px/1.25 Georgia,serif}
+.raw{font-size:15px;line-height:1.7;padding:2px 0 0 15px;border-left:1px solid var(--rule);color:#45584f}
+.block{--tone:#236354}
+.block:nth-child(2){--tone:#ab4729}
+.block:nth-child(3){--tone:#835e1e}
+.block+.block{margin-top:21px}
+textarea{display:block;background:#fffef9;border:1px solid #c6cfc3;border-radius:9px;width:100%;margin:10px 0 0;resize:vertical;field-sizing:content;max-height:65vh;min-height:82px;padding:12px 15px;font-size:16px;line-height:1.7;box-shadow:0 1px 2px #31493805;caret-color:var(--tone);color:#183e36}
+textarea:focus{border-color:var(--tone);outline:2px solid var(--tone);outline-offset:1px}
+textarea::placeholder{color:#6c786f}
+.paper{position:relative;isolation:isolate;border:1px solid #d3d5c7;background:var(--sheet);border-radius:5px;padding:24px clamp(24px,2.75vw,42px) 26px;box-shadow:0 4px 9px #42543908,0 10px 30px #4254390c,3px 4px 0 -1px #fcfbf5,3px 4px 0 #d6d9cd}
+.paperhead{font-size:14px;color:var(--light);justify-content:space-between;padding-bottom:15px;border-bottom:1px solid #d8ddd2}
+.paperhead strong{display:flex;gap:9px;align-items:center;color:#2c594d;font-size:15px;font-weight:600;letter-spacing:.09em}
+.paperhead svg{stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.55;fill:none}
+.prose{font:normal 18px/1.88 var(--song);letter-spacing:.02em;color:#253b35;overflow-wrap:anywhere}
+.prose h2{font:800 29px/1.5 var(--song);letter-spacing:.03em;margin:19px 0 13px;color:#153f36}
+.heading{display:flex;gap:12px;align-items:flex-start;margin:19px 0 13px}
+.heading #paper-title{flex:1;min-width:0;margin:0;white-space:pre-wrap}
+#rename{flex:none;min-height:40px;padding:7px 9px;font:500 14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#366357;background:#f2f5ed}
+#rename:hover{background:#e5eae0}
+#title-dialog{max-width:480px}
+#title-dialog label{font:700 23px/1.5 var(--song)}
+#title-input{box-sizing:border-box;display:block;width:100%;border:1px solid #b5c6b9;border-radius:7px;margin-top:16px;font:inherit;padding:10px;color:var(--ink);background:var(--sheet)}
+#title-help{font-size:14px;color:var(--light)}
+#title-dialog .actions{justify-content:flex-end}
+.prose p{white-space:pre-wrap;margin:0 0 .8em}
+.prose .empty{font:15px/2 sans-serif;color:#7a6253}
+.status{margin-top:20px;padding-top:16px;gap:9px;font-size:14px;align-items:flex-start;border-top:1px dashed #c8cfc1;color:#964120}
+.status:before{content:"";flex:none;background:currentColor;border-radius:50%;width:7px;height:7px;margin-top:8px}
+.status.ready{color:#316353}
+.actions{gap:10px;margin-top:18px;flex-wrap:wrap}
+#reset{margin-left:auto;color:#50645c;padding-inline:8px}
+.bar{display:none}
+footer{justify-content:space-between;gap:18px;border-top:1px solid var(--rule);margin:29px 0 0;padding:17px 0 26px;color:var(--light);font-size:13px;line-height:1.7}
+footer span:last-child{text-align:right}
+dialog{color:var(--ink);background:var(--sheet);width:min(570px,92vw);max-height:88vh;max-height:88dvh;overscroll-behavior:contain;border:1px solid var(--rule);border-radius:13px;padding:28px 33px;box-shadow:0 18px 80px #051a1340}
+dialog[open]{display:block}
+dialog::backdrop{background:#0e312995}
+body:has(dialog[open]){overflow:hidden}
+.topline{justify-content:space-between;gap:10px;margin-bottom:9px}
+.topline strong{color:#a34126;font-size:15px;letter-spacing:.12em}
+.close{padding:0;min-width:44px;margin:-7px}
+dialog p{margin:10px 0}
+dialog .note{font:15px/1.85 -apple-system,"PingFang SC","Microsoft Yahei",sans-serif;border-top:1px solid var(--rule);padding-top:16px;color:var(--light)}
+#confirm{max-width:410px}
+#confirm .actions{justify-content:flex-end}
+#discard{background:#a13c20}
+#discard:hover{background:#83331e}
+#notice{margin-top:12px;font-size:14px;color:#315c51}
+#notice:empty{display:none}
+@media(max-width:1080px){
+.shell{width:92%}.scene{width:30%}.intro p{max-width:590px}.row{gap:10px}.raw{padding-left:11px}.paper{padding-inline:24px}.actions{gap:6px}.actions button{padding-inline:11px;font-size:14px}#reset{margin-left:0}.prose{font-size:17px}.grid{gap:26px}textarea{min-height:108px}
+}
+@media(min-width:861px) and (max-width:940px){.heading #paper-title{font-size:25px}}
+@media(max-width:860px){
+.shell{width:min(92%,650px)}nav{padding:18px 0 14px}.grid{grid-template-columns:minmax(0,1fr);gap:24px}
+.intro{display:block;padding:25px 0 7px}.intro p{max-width:none;margin:10px 0 0;font-size:15px}.scene{width:65%;margin:-6px auto -4px}
+.bar{display:flex;justify-content:space-between;gap:10px;padding:0 0 14px;color:var(--light);font-size:14px}a{color:var(--ink);font-weight:600;text-decoration-thickness:1px;text-underline-offset:4px}.entry{padding:0}textarea{min-height:82px}.block+.block{margin-top:23px}
+.paper{scroll-margin:12px}.actions{gap:8px}.actions button{font-size:15px;padding-inline:15px}#reset{margin-left:auto}footer{align-items:flex-start;flex-direction:column;gap:6px}footer span:last-child{text-align:left}
+}
+@media(max-width:540px){
+.heading{margin:17px 0 10px;gap:6px}#rename{font-size:13px;min-height:35px;padding:6px 7px}
+.shell{width:90%}.brand{font-size:24px;gap:8px}.stamp{width:29px;height:32px}.tag{display:none}.lock-text{font-size:12px;gap:4px}.lock{width:16px}
+h1{font-size:clamp(25px,6.8vw,35px);letter-spacing:0}.intro{padding-top:20px}.intro p{font-size:14px}.scene{width:84%;margin:0 auto -3px}
+.row{display:block}.kicker{font-size:17px}.raw{padding:0;border:0;margin:4px 0 0;font-size:15px}textarea{padding:11px 12px;min-height:108px}
+.paper{padding:19px 18px 20px}.paperhead{padding-bottom:11px}.prose h2{font-size:23px;margin:17px 0 10px}.prose{font-size:17px;line-height:1.85}.actions{gap:6px}.actions button{font-size:14px;padding-inline:12px}
+#download{width:100%;font-size:15px}#answer{border-color:transparent;padding-left:0}dialog{padding:22px 19px}.status{font-size:13px}footer{font-size:12px;margin-top:24px}.bar{font-size:13px}
+}
+@media(max-width:365px){.heading{flex-wrap:wrap;gap:4px}.heading #paper-title{flex-basis:100%}#rename{min-height:36px}.paper{padding-inline:14px}.prose h2{font-size:21px}.lock-text{font-size:11px}.shell{width:91%}}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav aria-label="练习信息">
+<div>
+<div class="brand"><svg class="stamp" viewBox="0 0 42 42" aria-hidden="true">
+<path fill="#bb4a2b" d="M2 8 27 2l6 29L8 37z"/><path fill="#f6f5ed" d="M10 5h29v35H10z"/><path fill="#1c4b40" d="M12 7h25v31H12z"/><path stroke="#f5f5e9" stroke-width="2" d="M18 16h13M18 22h13M18 28h8"/>
+</svg>一页成稿</div>
+<span class="tag"><svg class="watch" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M10 2h4m-2 0v3m0 3v5l3 2M18 7l2-2"/></svg>五分钟写作练习</span>
+</div>
+<span class="lock-text"><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>仅在本机编辑 · 不上传</span>
+</nav>
+<main>
+<header class="intro">
+<div><h1>从三张散卡，到<em>一页短文</em>。</h1>
+<p>先改第一格，把“收藏越多”换成周六发生的事。再写出例外和下一步。</p></div>
+<svg class="scene" viewBox="0 0 430 142" aria-hidden="true">
+<defs><pattern id="hatch" width="4" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0v5" stroke="#3c6656" opacity=".48" stroke-width="1.2"/></pattern></defs>
+<circle cx="290" cy="51" r="30" fill="#d25732"/>
+<path d="M3 99Q31 94 49 87T96 69Q120 53 130 56L156 62Q173 65 199 58T255 71L284 79Q306 77 324 64T355 59L404 94Z" fill="#dce3d6"/>
+<path d="M60 89Q135 58 169 71Q194 83 214 85L307 100H17Z" fill="url(#hatch)" opacity=".5"/>
+<g stroke="#416759" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M183 34q7 0 11 6 1-7 9-9m11-7q6-1 8 4 2-5 8-6m-72 27q4 0 7 3 1-5 6-6" stroke-width="1.7"/>
+<path d="M22 104h140m99 0h153M45 110h70m4 0h26m5 5h37m-6-5h56m-42 9h19m-35 5h69m-15 4h31m-27-13h85m-55-5h95m-16 5h35m-84 7h38m-260-3h41m-24 5h29m5-6h17" opacity=".75"/>
+<path d="M274 109h25m-11 6h19m-30 6h20m-14 5h21m-10 5h-10" stroke="#c34e2f" stroke-width="2"/>
+<path d="M88 99C150 97 162 58 215 58S291 96 350 99L350 104H256C246 60 181 60 172 104H88Z" fill="#f6f5ed" stroke-width="2"/>
+<path d="M89 99C148 98 162 59 215 59S291 96 349 99L349 104H261C253 54 174 56 166 104H89Z" fill="url(#hatch)"/>
+<path d="M90 94C150 89 164 51 215 51S286 89 347 94m-238 2v-9m21 3v-10m18 3v-10m16 1v-9m16 2V57m17 4V50m18 8V48m18 13V50m17 17V57m16 17V64m17 19V72m19 18V80m20 16V86" stroke-width="1.65"/>
+<path d="M165 103c11-51 89-51 98 0m-89-8-7-3m14-7-5-5m15-2-3-5m14 1-1-6m13 5v-6m12 7 1-6m11 10 3-6m5 13 5-5m1 15 7-3" stroke-width="1.2"/>
+<path d="M16 103q32-2 40-12 15-12 24-7 5-9 13-5 24 11 45 12l-9 13zm291 0q43-17 51-29 11 8 17 8 6 0 10 8 15 10 36 13z" fill="#3c6355"/>
+<path d="M68 93Q76 68 72 44m2 18q-7-8-15-7m15 14q12-11 23-11M358 95q7-25 6-55m-1 22q7-10 18-12m-19 22q-6-14-21-16m24 3q-2-13-11-19" stroke-width="3"/>
+<g fill="#406954" stroke="none">
+<path d="M27 58q18-7 25-15 7-12 17-9 8-8 21 1 7 6 17 7-12 6-21 2-11 11-21 6-7 10-38 8m49 0q15-11 22-7 6-3 12 1 5 4 15 6-23 7-49 0"/>
+<path d="M321 45q10-7 19-8 4-8 11-5 11-15 21-5 7-3 10 1 13 12 30 14-16 7-36 2-11-6-15-1-19 7-40 2m45 12q15-10 23-5 5-2 12 3l13 6q-17 5-48-4m-58 3q8-3 14-8 5-5 11-1 12-4 20 9-20 6-45 0"/>
+</g>
+<path d="M48 54q14-3 18-9m279-7q8-2 14-8M101 56l-13 1m236 1 12-3" stroke="#dee1cf"/>
+</g>
+</svg>
+</header>
+<div class="bar"><span>五分钟练习 · 虚构素材</span><a href="#preview">跳到即时预览 ↓</a></div>
+<div class="grid">
+<section class="entry" aria-label="三张散卡与写作区">
+<div class="block">
+<div class="row"><label class="kicker" for="seen"><span class="num">01</span> 观察</label><p class="raw" id="r1">周六写雨天散步指南。6 条收藏里，4 条只有地名。看着“石桥”，想不起为什么存它。</p></div>
+<textarea rows="2" id="seen" aria-describedby="r1" placeholder="写下当时看到的一个细节……" spellcheck="false" autocomplete="off">收藏越多，我就越不知道从哪里写起。</textarea>
+</div>
+<div class="block">
+<div class="row"><label class="kicker" for="exception"><span class="num">02</span> 反例</label><p class="raw" id="r2">“旧车站”也只有地名，却能想起站口那道躲雨的长屋檐。前天刚去过。</p></div>
+<textarea rows="2" id="exception" aria-describedby="r2" placeholder="哪件事让你改了口？" spellcheck="false" autocomplete="off">可看到“旧车站”，我马上想起那道能躲雨的长屋檐。前天刚去过，光看地名也够了。</textarea>
+</div>
+<div class="block">
+<div class="row"><label class="kicker" for="next"><span class="num">03</span> 行动</label><p class="raw" id="r3">再存 5 个地点，各添一个问题。第 5 个存好一周后，数有几条能接着写出一句具体的话。</p></div>
+<textarea rows="2" id="next" aria-describedby="r3" placeholder="下一次试什么？到哪天看结果？" spellcheck="false" autocomplete="off">接下来存 5 个地点，我会各添一个问题。存满一周后，再数有几条能让我接着写出一句具体的话。</textarea>
+</div>
+</section>
+<section class="paper" id="preview" aria-labelledby="paper-title" tabindex="-1">
+<div class="paperhead"><strong><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h7M20 2l2 2-11 11-4 1 1-4zM17 5l2 2"/></svg>即时预览</strong><span id="count"></span></div>
+<article class="prose"><div class="heading"><h2 id="paper-title">为什么存下这座桥？</h2><button id="rename" type="button" aria-haspopup="dialog">改标题</button></div><p></p><p></p><p></p></article>
+<p class="status" id="status" role="status"></p>
+<div class="actions">
+<button id="download" class="primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5m-13 5v5h16v-5"/></svg>下载 Markdown</button>
+<button id="answer" class="secondary" type="button">对照参考稿</button>
+<button id="reset" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5m-5 0a8.5 8.5 0 1 1 1 7"/></svg>重置</button>
+</div>
+<p id="notice" role="status"></p>
+</section>
+</div>
+<footer><span>本练习由 AI 辅助创作，情境和数字均为虚构。本页免费，与付费内容独立，采用 MIT 许可。个人授权仅适用于付费包内文件。</span><span>只检查空段和关键词，证据请自查。本页不自动保存，请及时下载。</span></footer>
+</main>
+</div>
+<dialog id="reference" aria-labelledby="ref-title">
+<div class="topline"><strong>参考成稿</strong><button type="button" class="close" aria-label="关闭参考稿" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div>
+<article class="prose">
+<h2 id="ref-title">为什么存下这座桥？</h2>
+<p>周六写雨天散步指南，我翻出 6 条地点收藏，4 条只有地名。盯着“石桥”两个字，我怎么也想不起当初要写什么。</p>
+<p>可“旧车站”也只剩一个名字，我却马上想起站口那道能躲雨的长屋檐。前天刚去过，记忆还新。至少在这一次，有的地名能把我带回现场，有的不能。</p>
+<p>接下来存 5 个地点，我想各留一个问题，像是“下雨能在哪儿歇脚？”等第 5 个地点存好一周，再翻一遍，数数有几条能让我接着写出一句具体的话。</p>
+</article>
+<p class="note">石桥提供具体的停顿，旧车站让判断留有余地。最后一段只写打算，没把效果提前写进去。回看自己的三段，这三处各在哪里？</p>
+<button type="button" class="primary close-ref">回去改一句</button>
+</dialog>
+<dialog id="title-dialog" aria-labelledby="title-label">
+<label id="title-label" for="title-input">给这页短文起个标题</label>
+<input id="title-input" type="text" maxlength="80" autocomplete="off" aria-describedby="title-help" autofocus>
+<p id="title-help">最多 80 个字符。留空使用“我的一页短文”。标题会用于预览、正文和下载文件名。</p>
+<div class="actions"><button type="button" id="title-cancel" class="secondary">取消</button><button type="button" id="title-save" class="primary">使用此标题</button></div>
+</dialog>
+<dialog id="confirm" aria-labelledby="question" aria-describedby="warning">
+<h2 id="question">恢复到练习初稿？</h2>
+<p id="warning">标题和三格正文都会恢复到初稿。需要留存的话，请先取消并下载文章。</p>
+<div class="actions"><button id="cancel" class="secondary" type="button" autofocus>取消</button><button id="discard" class="primary" type="button">确认重置</button></div>
+</dialog>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const inputs = [...document.querySelectorAll("textarea")];
+const output = [...document.querySelectorAll("#preview article p")];
+const statusLine = byId("status");
+const original = inputs.map(field => field.defaultValue);
+const sampleTitle = byId("paper-title").textContent;
+const neutralTitle = "我的一页短文";
+let chosenTitle = null;
+const titleBox = byId("title-dialog");
+const titleInput = byId("title-input");
+const values = () => inputs.map(field => field.value.trim() ? field.value : "");
+function fileStem(title){
+  if (title===sampleTitle) return "为什么存下这座桥";
+  const safe = title.replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/gu," ").trim().replace(/^[. ]+|[. ]+$/gu,"");
+  return safe || neutralTitle;
+}
+const asMarkdown = () => {
+  const paragraphs = values().map((value,i) => value || "【待补：" + ["观察","反例","行动"][i] + "】");
+  return ["# " + byId("paper-title").textContent, ...paragraphs, "写作练习中的情境、地点和示例数字均为虚构。"].join("\n\n") + "\n";
+};
+const checkpoint = () => JSON.stringify([chosenTitle, ...inputs.map(field=>field.value)]);
+let saved = checkpoint();
+let edition = 0;
+function update(){
+  const texts = values();
+  const example = texts.some(text=>/石桥|旧车站|雨天散步/u.test(text));
+  byId("paper-title").textContent = chosenTitle ?? (example ? sampleTitle : neutralTitle);
+  texts.forEach((value,i) => {
+    output[i].textContent = value || ["在第一格补一次观察……","在第二格补一个例外……","在第三格补下一步……"][i];
+    output[i].classList.toggle("empty",!value);
+  });
+  const count = [...texts.join("").replace(/\s/gu,"")].length;
+  byId("count").textContent = "正文 " + count + " 字";
+  let tip = "";
+  if (!texts[0]) tip = example ? "观察还是空的。先写下周六翻收藏时发生的事。" : "观察还是空的。先写一个能核对的细节。";
+  else if (example && !/石桥|[六6]\s*条|[四4]\s*条/u.test(texts[0])) tip = "还缺一个能核对的细节。试着写进“石桥”或那 6 条收藏。";
+  else if (!texts[1]) tip = example ? "补一个例外。看到“旧车站”时，发生了什么？" : "补一个例外。哪件事让你改变了判断？";
+  else if (!texts[2]) tip = "补上行动。打算什么时候回看，数什么？";
+  statusLine.textContent = tip || (example ? "三段齐了。留意原卡只说忘了为什么存“石桥”，别把另外三条也算进去。" : "三段齐了。再核对一次，例外改变了哪个判断，下一步什么时候做？");
+  statusLine.classList.toggle("ready",!tip);
+  byId("notice").textContent = "";
+}
+inputs.forEach(input=>input.addEventListener("input",update));
+byId("rename").onclick = () => {
+  titleInput.value=byId("paper-title").textContent;
+  titleBox.showModal();
+  titleInput.select();
+};
+byId("title-cancel").onclick = () => titleBox.close();
+byId("title-save").onclick = () => {
+  chosenTitle=titleInput.value.trim() || neutralTitle;
+  update();
+  titleBox.close();
+};
+titleInput.onkeydown = event => {
+  if(event.key==="Enter" && !event.isComposing) {
+    event.preventDefault();
+    byId("title-save").click();
+  }
+};
+byId("answer").onclick = () => { byId("reference").showModal(); byId("reference").scrollTop=0; };
+document.querySelectorAll("#reference button").forEach(button=>button.onclick=()=>byId("reference").close());
+byId("reset").onclick = () => byId("confirm").showModal();
+byId("cancel").onclick = () => byId("confirm").close();
+byId("discard").onclick = () => {
+  chosenTitle=null;
+  inputs.forEach((field,i) => {field.value=original[i]; field.style.height="";});
+  saved=checkpoint();
+  update();
+  byId("confirm").close();
+  inputs[0].focus();
+};
+byId("download").onclick = () => {
+  const url = URL.createObjectURL(new Blob([asMarkdown()], {type:"text/markdown;charset=utf-8"}));
+  const link = document.createElement("a");
+  link.href = url;
+  edition += 1;
+  link.download = fileStem(byId("paper-title").textContent) + "-" + String(edition).padStart(2,"0") + ".md";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+  saved=checkpoint();
+  byId("notice").textContent="已请求下载，请查看浏览器的下载列表。";
+};
+window.addEventListener("beforeunload", event=>{
+  if(checkpoint()!==saved){ event.preventDefault(); event.returnValue=""; }
+});
+update();
+</script>
+</body>
+</html>
