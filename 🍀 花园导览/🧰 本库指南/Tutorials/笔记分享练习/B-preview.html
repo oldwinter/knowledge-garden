@@ -191,7 +191,7 @@ code{background:#eef2e6;padding:1px 4px}
 <path d="M36 88Q64 110 80 138M124 78L151 35M143 115L211 86M37 144L69 180M100 170L167 146M109 64L95 32M69 97L61 60" stroke="#d3e0aa" stroke-width="1.3"/>
 </svg><h3>这里会显示检查结果</h3><p>选稿后自动检查。读完提示，就可以复制整理后的纯文本。</p><button class="ghost" id="firstTry" type="button">先试试示例 <span aria-hidden="true">→</span></button></div>
 <div id="result" hidden><div id="paper" class="paper" tabindex="0" aria-label="预览正文"></div>
-<div class="actions"><button class="primary" id="copy">复制预览纯文本</button><textarea id="manual" aria-label="手动复制区" hidden readonly></textarea></div>
+<div class="actions"><button class="primary" id="copy" disabled>复制预览纯文本</button><textarea id="manual" aria-label="手动复制区" hidden readonly></textarea></div>
 </div>
 <div id="feedback" role="status" aria-live="polite"></div>
 </section>
@@ -200,10 +200,12 @@ code{background:#eef2e6;padding:1px 4px}
 </main>
 <dialog id="guide" aria-labelledby="guideTitle">
 <div class="sectionHead"><h2 id="guideTitle">使用说明</h2><button id="close" class="ghost">关闭</button></div>
-<p>拖入或选择一篇文章后自动检查。点击提示可查看行号，复核后复制预览纯文本。再次选择会替换当前文章。站内链接仅作标记，本版不判断其他稿件是否存在。</p><p>这是可独立使用和公开分享的免费样品。多篇编排与读本下载属于独立付费个人版。</p>
+<p>可以把单个 .md 文件拖到本页任意位置，或点击虚线框选择文件。每次换稿都会清空旧预览和复制区，随后检查新稿。点击提示可查看行号，复核后复制预览纯文本。再次选择会替换当前文章。站内链接仅作标记，本版不判断其他稿件是否存在。</p><p>这是可独立使用和公开分享的免费样品。多篇编排与读本下载属于独立付费个人版。</p>
 <h3>支持哪些写法？</h3>
-<p>UTF-8 编码的 .md 文件，每篇最多 256 KiB。首个正文行写 <code># 文章标题</code>，限 80 字符。否则使用篇次。支持分级标题、单行段落、简单列表、引用、围栏代码和单行链接。<code>***</code> 表示分隔线。</p>
+<p>UTF-8 编码的 .md 文件，每篇最多 256 KiB、6000 行，每行最多 12000 个字符（按 UTF-16 代码单元计）。首个正文行写 <code># 文章标题</code>，限 80 字符。后续一级标题按原顺序保留在正文。没有合适的首行标题则使用篇次。支持分级标题、单行段落、简单列表、引用、围栏代码和单行链接。<code>***</code> 表示分隔线。</p>
+<p>数字列表用 1 到 4 位数字、英文句点和空格，如 <code>3. 取衣</code>。逐项保留数字，省略前导零。超长或括号编号按普通文字显示。</p>
 <h3>哪些内容不会照原样显示？</h3>
+<p>普通文字中的斜线、英文字母紧接冒号等可能被当作路径或网址。比如“12/29 晴”“1/2 个馒头”“计划A：炖一锅汤”会整行省略。请按提示核对，可改写成“12 月 29 日”“半个馒头”“计划一：炖一锅汤”。</p>
 <p>移除篇首独占行 <code>---</code> 或 <code>+++</code> 包围的元数据、成对 <code>%%</code> 注释和 HTML 注释，代码内也适用。图片、嵌入、外链、路径、表格及可疑代码会省略。部分行内符号按纯文字保留。缺失或有歧义的链接只留提示，不保留别名。</p>
 <p>正文中独占一行的 <code>---</code> 或 <code>+++</code> 会被拦截。遇到 HTML、尖括号、残缺链接、空稿、未闭合结构等也会停止。请在副本上整理，或另选稿件。普通文字里的秘密、特殊编码和自定义插件语法仍需逐字复核。</p>
 <h3>文件会去哪儿？</h3>
@@ -277,7 +279,7 @@ function parse(raw) {
         parts.push({omit:'链接'}); note(n,'外链、路径或不支持的链接已省略');
       } else {
         parts.push({key:keyOf(base),line:n}); d.links++;
-        if (dest.includes('#')) note(n,'锚点已省略，站内链接仅定位到篇首');
+        if (dest.includes('#')) note(n,'锚点已省略');
       }
     }
     parts.push(s.slice(last));
@@ -317,18 +319,26 @@ function parse(raw) {
     if (/^(?:---|\+\+\+)$/.test(t)) return stop('第 '+n+' 行分隔符可能是元数据边界，请移除或用 *** 分隔段落。');
     if (t==='***') {d.blocks.push({type:'hr',parts:[]});continue;}
     const marker=/^(#{1,6}|>|[-*+]|\d{1,4}\.)\s+(.+)$/.exec(t);
-    let type='p', val=t;
+    let type='p', val=t, number;
     if (marker) {
       const tok=marker[1]; val=marker[2];
       type=tok.startsWith('#')?'h'+Math.min(tok.length+1,4):tok==='>'?'blockquote':tok.endsWith('.')?'ol':'ul';
+      if(type==='ol') {
+        number=Number(tok.slice(0,-1));
+        if(tok!==number+'.') note(n,'数字列表按十进制显示，省略前导零');
+      }
       if(tok.length>3 && tok.startsWith('#')) note(n,'深层标题已合并到三级');
-    } else if (/^(?:\s{4}|\t)/.test(s)) note(n,'缩进内容按普通段落显示');
+    } else if (/^\d+(?:\.|[)）、])\s+/.test(t)) note(n,'此编号格式按普通文字保留，不自动重排');
+    else if (/^(?:\s{4}|\t)/.test(s)) note(n,'缩进内容按普通段落显示');
     const parts=inline(val,n);
     if (d.problem) return stop(d.problem);
     if (d.links>800) return stop('站内链接过多，请拆分稿件。');
-    if (type==='h2' && !d.blocks.length && parts.length===1 && typeof parts[0]==='string' && val.length<=80) {
+    if (type==='h2' && !d.title && !d.blocks.length && parts.length===1 && typeof parts[0]==='string' && val.length<=80) {
       d.title=val;
-    } else d.blocks.push({type,parts});
+    } else {
+      if(type==='h2' && d.title) note(n,'后续一级标题按原顺序保留在正文中，篇名不变');
+      d.blocks.push({type,parts,number});
+    }
   }
   if (fence) return stop('第 '+fence.line+' 行的代码围栏未闭合，请补齐结束符。');
   if (!readable) return stop('移除敏感或不支持的内容后没有可读文字。');
@@ -344,11 +354,13 @@ function renderBlocks(d,resolve) {
     const group=['ul','ol'].includes(b.type)?b.type:'';
     if (list!==group) {
       if(list) html+='</'+list+'>';
-      if(group) html+='<'+group+'>';
+      if(group==='ol') html+='<ol start="'+b.number+'" style="padding-left:3.5em">';
+      else if(group) html+='<ul>';
       list=group;
     }
     const tag=group?'li':b.type;
-    html+=tag==='hr'?'<hr>':'<'+tag+'>'+renderParts(b.parts,resolve)+'</'+tag+'>';
+    const value=group==='ol'?' value="'+b.number+'"':'';
+    html+=tag==='hr'?'<hr>':'<'+tag+value+'>'+renderParts(b.parts,resolve)+'</'+tag+'>';
   }
   return html+(list?'</'+list+'>':'');
 }
@@ -425,16 +437,31 @@ $('drop').onclick=()=>$('picker').click();
 $('examples').onclick=$('firstTry').onclick=()=>accept(examples.map(demoFile),false,true);
 $('help').onclick=()=>$('guide').showModal();
 $('close').onclick=()=>$('guide').close();
-window.addEventListener('dragover',event=>event.preventDefault());
-window.addEventListener('drop',event=>event.preventDefault());
-$('drop').ondragover=()=>{ $('drop').classList.add('over'); };
+function fileDrag(data) {
+  return data && (Array.from(data.types||[]).includes('Files') || data.files?.length ||
+    Array.from(data.items||[]).some(item=>item.kind==='file'));
+}
+function droppedFiles(data) {
+  const directory=Array.from(data.items||[]).some(item=>item.webkitGetAsEntry?.()?.isDirectory);
+  return directory?[]:Array.from(data.files);
+}
+window.addEventListener('dragover',event=>{
+  if(!fileDrag(event.dataTransfer)) return;
+  event.preventDefault();
+  $('drop').classList.toggle('over',event.composedPath().includes($('drop')));
+},true);
 $('drop').ondragleave=()=>{ $('drop').classList.remove('over'); };
-$('drop').ondrop=event=>{
-  event.preventDefault(); $('drop').classList.remove('over');
-  const directory=Array.from(event.dataTransfer.items||[]).some(x=>x.webkitGetAsEntry?.()?.isDirectory);
-  accept(directory?[]:Array.from(event.dataTransfer.files),true);
-};
+window.addEventListener('drop',event=>{
+  if(!fileDrag(event.dataTransfer)) return;
+  event.preventDefault();
+  $('drop').classList.remove('over');
+  receiveDrop(event.dataTransfer,event.composedPath().includes($('drop')));
+},true);
+function receiveDrop(data) {
+  accept(droppedFiles(data));
+}
 function resetAction() {
+  $('copy').disabled=true;
   $('manual').value=''; $('manual').hidden=true;
 }
 $('clear').onclick=()=>{
@@ -443,7 +470,7 @@ $('clear').onclick=()=>{
 async function accept(files) {
   $('clear').click();
   const invalid=validInput(files) || (files.length!==1?'每次只检查一篇，请单独选择一个文件。':'');
-  if (invalid) { $('notice').textContent=invalid; return; }
+  if (invalid) { $('notice').textContent=invalid; $('notice').scrollIntoView({block:'nearest'}); return; }
   const rev=revision;
   $('tray').hidden=false; $('count').textContent='已选 1 篇';
   const el=document.createElement('div');
@@ -462,12 +489,20 @@ async function accept(files) {
     });
     html='<article><h2>'+esc(d.title||'第 01 篇')+'</h2>'+body+'</article>';
   }
-  if(report([d],'单篇检查完成')) show(html);
+  if(report([d],'单篇检查完成')) {
+    show(html); $('copy').disabled=false;
+  }
 }
 $('copy').onclick=async()=>{
   const rev=revision;
-  const plain=$('paper').innerText.trim();
-  if (!plain || $('result').hidden) return;
+  if ($('result').hidden || $('copy').disabled) return;
+  const article=$('paper').querySelector('article');
+  // 浏览器的 innerText 不包含有序列表的原生编号。
+  const plain=(article.querySelector('ol') ? Array.from(article.children,block=>
+    block.tagName==='OL'
+      ? Array.from(block.children,li=>li.value+'. '+li.innerText).join('\n')
+      : block.innerText).join('\n\n') : article.innerText).trim();
+  if(!plain) return;
   try {
     await navigator.clipboard.writeText(plain);
     if(rev===revision) $('feedback').textContent='已复制预览纯文本。粘贴后请核对换行和列表。';

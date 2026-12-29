@@ -85,7 +85,17 @@ dialog .note{font:15px/1.85 -apple-system,"PingFang SC","Microsoft Yahei",sans-s
 #confirm .actions{justify-content:flex-end}
 #discard{background:#a13c20}
 #discard:hover{background:#83331e}
-#notice{margin-top:12px;font-size:14px;color:#315c51}
+#notice{margin-top:14px;font-size:14px;color:#315c51;overflow-wrap:anywhere}
+#receipt{margin-top:9px;display:flex;gap:7px;flex-wrap:wrap}
+#receipt[hidden]{display:none}
+#receipt button{font-size:14px;min-height:40px;padding:7px 12px}
+#received{background:#e7efe6;color:#1b503e}
+#received:hover{background:#dbe9da}
+#license{font-size:13px;color:var(--light);margin:-17px 0 24px}
+#license summary{cursor:pointer;width:fit-content;padding:4px 0}
+#license summary:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#license section{max-width:75ch;line-height:1.65;overflow-wrap:anywhere;font-size:14px}
+#license p{margin:.85em 0}
 #notice:empty{display:none}
 @media(max-width:1080px){
 .shell{width:92%}.scene{width:30%}.intro p{max-width:590px}.row{gap:10px}.raw{padding-left:11px}.paper{padding-inline:24px}.actions{gap:6px}.actions button{padding-inline:11px;font-size:14px}#reset{margin-left:0}.prose{font-size:17px}.grid{gap:26px}textarea{min-height:108px}
@@ -172,9 +182,23 @@ h1{font-size:clamp(25px,6.8vw,35px);letter-spacing:0}.intro{padding-top:20px}.in
 <button id="reset" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5m-5 0a8.5 8.5 0 1 1 1 7"/></svg>重置</button>
 </div>
 <p id="notice" role="status"></p>
+<div id="receipt" hidden>
+<button type="button" id="received" aria-describedby="notice">已确认文件到手</button>
+<button type="button" id="missing">未收到</button>
+</div>
 </section>
 </div>
-<footer><span>本练习由 AI 辅助创作，情境和数字均为虚构。本页免费，与付费内容独立，采用 MIT 许可。个人授权仅适用于付费包内文件。</span><span>只检查空段和关键词，证据请自查。本页不自动保存，请及时下载。</span></footer>
+<footer><span>本练习由 AI 辅助创作，情境和数字均为虚构。本页免费，与付费内容独立，采用 MIT 许可。个人授权仅适用于付费包内文件。</span><span>只检查空段和关键词，证据请自查。本页不自动保存，请核对下载。</span></footer>
+<details id="license">
+<summary>查看 MIT 许可全文</summary>
+<section lang="en" aria-label="MIT License">
+<p><strong>MIT License</strong></p>
+<p>Copyright (c) 2026 oldwinter</p>
+<p>Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</p>
+<p>The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.</p>
+<p>THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
+</section>
+</details>
 </main>
 </div>
 <dialog id="reference" aria-labelledby="ref-title">
@@ -196,7 +220,7 @@ h1{font-size:clamp(25px,6.8vw,35px);letter-spacing:0}.intro{padding-top:20px}.in
 </dialog>
 <dialog id="confirm" aria-labelledby="question" aria-describedby="warning">
 <h2 id="question">恢复到练习初稿？</h2>
-<p id="warning">标题和三格正文都会恢复到初稿。需要留存的话，请先取消并下载文章。</p>
+<p id="warning">标题和三格正文都会恢复到初稿。需要留存的话，请先取消，下载并核实文件已到手。</p>
 <div class="actions"><button id="cancel" class="secondary" type="button" autofocus>取消</button><button id="discard" class="primary" type="button">确认重置</button></div>
 </dialog>
 <script>
@@ -221,9 +245,21 @@ const asMarkdown = () => {
   const paragraphs = values().map((value,i) => value || "【待补：" + ["观察","反例","行动"][i] + "】");
   return ["# " + byId("paper-title").textContent, ...paragraphs, "写作练习中的情境、地点和示例数字均为虚构。"].join("\n\n") + "\n";
 };
-const checkpoint = () => JSON.stringify([chosenTitle, ...inputs.map(field=>field.value)]);
+const checkpoint = () => JSON.stringify([byId("paper-title").textContent, ...inputs.map(field=>field.value)]);
 let saved = checkpoint();
+let pending = null;
 let edition = 0;
+const notice = byId("notice");
+const receipt = byId("receipt");
+function showReceipt(message=""){
+  receipt.hidden = !pending;
+  if (pending) {
+    const newer = checkpoint() !== pending.snapshot;
+    message = "请核对下载文件「" + pending.name + "」。" +
+      (newer ? "你已改稿，确认只对应下载时的版本。请另行下载新稿。" : "找到文件后再确认。若已取消或下载被拒，请选“未收到”。");
+  }
+  if (notice.textContent !== message) notice.textContent = message;
+}
 function update(){
   const texts = values();
   const example = texts.some(text=>/石桥|旧车站|雨天散步/u.test(text));
@@ -241,7 +277,7 @@ function update(){
   else if (!texts[2]) tip = "补上行动。打算什么时候回看，数什么？";
   statusLine.textContent = tip || (example ? "三段齐了。留意原卡只说忘了为什么存“石桥”，别把另外三条也算进去。" : "三段齐了。再核对一次，例外改变了哪个判断，下一步什么时候做？");
   statusLine.classList.toggle("ready",!tip);
-  byId("notice").textContent = "";
+  showReceipt();
 }
 inputs.forEach(input=>input.addEventListener("input",update));
 byId("rename").onclick = () => {
@@ -268,8 +304,9 @@ byId("cancel").onclick = () => byId("confirm").close();
 byId("discard").onclick = () => {
   chosenTitle=null;
   inputs.forEach((field,i) => {field.value=original[i]; field.style.height="";});
-  saved=checkpoint();
+  pending=null;
   update();
+  saved=checkpoint();
   byId("confirm").close();
   inputs[0].focus();
 };
@@ -279,15 +316,27 @@ byId("download").onclick = () => {
   link.href = url;
   edition += 1;
   link.download = fileStem(byId("paper-title").textContent) + "-" + String(edition).padStart(2,"0") + ".md";
+  pending={name:link.download, snapshot:checkpoint()};
+  showReceipt();
   document.body.append(link);
   link.click();
   link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),30000);
-  saved=checkpoint();
-  byId("notice").textContent="已请求下载，请查看浏览器的下载列表。";
+};
+byId("received").onclick = () => {
+  if (!pending) return;
+  const {name,snapshot}=pending;
+  pending=null;
+  saved=snapshot;
+  showReceipt("已确认收到「" + name + "」。" + (checkpoint()===saved ? "" : "当前稿有新修改，请再次下载。"));
+};
+byId("missing").onclick = () => {
+  pending=null;
+  showReceipt("未确认收到文件。请检查浏览器的下载权限，或再次下载。");
 };
 window.addEventListener("beforeunload", event=>{
-  if(checkpoint()!==saved){ event.preventDefault(); event.returnValue=""; }
+  const editingTitle=titleBox.open && titleInput.value!==byId("paper-title").textContent;
+  if(editingTitle || checkpoint()!==saved){ event.preventDefault(); event.returnValue=""; }
 });
 update();
 </script>
