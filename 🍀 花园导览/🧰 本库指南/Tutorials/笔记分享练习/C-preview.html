@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>把笔记讲给别人 · 门边的空椅子 · 8 分钟免费练习</title><style>
+:root{--ink:#153c34;--muted:#465f56;--light:#d2ddd5;--paper:#fffdf5;--mint:#d9f0e3;--gold:#ffdf7a;--red:#ae3c24;--coral:#ff865f;--white:#fff;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;--serif:"Songti SC","STSong","SimSun",serif}
+*{box-sizing:border-box}
+html{color:var(--ink);background:#e6ebe5;font-family:var(--sans);line-break:strict;overflow-wrap:anywhere}
+html,body,p,h1,h2,h3,h4,ul,ol,blockquote{margin:0;padding:0}
+body{line-height:1.55}
+b,strong,h1,h2,h3,h4{font-weight:700}
+::selection{color:var(--ink);background:var(--gold)}
+.brand{display:flex;align-items:center;gap:.6em;font-weight:700;letter-spacing:.04em}
+.mark{width:2.1em;height:1.65em;flex:none}
+.mono,time,.num{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+button{cursor:pointer;font:inherit;color:inherit;background:transparent;border:1.5px solid currentColor;border-radius:.42em;padding:.32em .85em}
+button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{background:white!important;margin:0!important}.noprint{display:none!important}}
+
+@page{size:A4 landscape;margin:0}
+body{background:#102e28;color:var(--ink);min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:12px}
+.deck,.frame{width:min(calc(100vw - 24px),calc((100svh - 94px)*16/9),1800px);font-size:min(calc((100vw - 24px)/100),calc((100svh - 94px)*16/900),18px)}
+.frame{display:flex;flex-direction:column;aspect-ratio:16/9;background:var(--paper);padding:3.1em 4.25em 2.7em;position:relative;isolation:isolate}
+.frame+ .frame{break-before:page}
+.frame header,.frame footer,.controls,.switch{display:flex;justify-content:space-between;align-items:center;gap:1em}
+.frame header{border-bottom:.13em solid var(--ink);padding-bottom:1.15em}
+.frame header .brand,.index,.phase{font-size:1.52em}
+.index{font-weight:bold;letter-spacing:.04em;color:var(--red)}
+.phase{margin-left:auto;font-weight:600}
+.frame main{flex:1;display:flex;flex-direction:column;justify-content:center}
+.frame h1{font-size:4.55em;line-height:1.21;letter-spacing:-.027em;margin:0 0 .2em}
+.frame .intro{font-size:2.27em;line-height:1.36;color:var(--muted);margin-bottom:1.15em}
+.rows{display:grid;gap:.42em}
+.row{display:grid;grid-template-columns:17.8em 1fr;gap:2em;align-items:baseline;border-top:1px solid #b6c7bd;padding:.76em 0 .34em}
+.row b{font-size:2.19em;color:var(--red)}
+.row p{font-size:2.26em;line-height:1.45}
+.frame footer{font-size:1.78em;line-height:1.42;padding:.69em 1em;background:var(--mint);font-weight:600;border-left:.3em solid var(--ink)}
+.frame footer .num{white-space:nowrap}
+.frame .tag{display:inline-block;background:var(--gold);padding:.1em .52em;transform:rotate(-2deg);font-weight:700;margin-right:.4em}
+.controls{max-width:1020px;width:100%;justify-content:center;color:var(--paper);font-size:15px;line-height:1.45}
+.controls button{min-height:42px}
+.controls button:focus-visible{outline-color:var(--gold)}
+.controls .mono{min-width:6em;text-align:center}
+.controls .hint{font-size:14px;color:#c1dacf}
+.js .deck .frame:not(.current){display:none}
+.progress{position:absolute;top:0;left:0;height:.55em;background:var(--coral)}
+.preview{width:min(calc(100vw - 24px),calc((100svh - 24px)*16/9),1800px);font-size:min(calc((100vw - 24px)/100),calc((100svh - 24px)*16/900),18px)}
+.preview main{justify-content:space-evenly}
+.preview h1{font-size:4.1em;margin:0}
+.panels{display:grid;grid-template-columns:1.18fr 1fr;gap:3.2em;align-items:stretch}
+.facts{display:flex;flex-direction:column;justify-content:space-around;gap:.4em}
+.fact{display:flex;align-items:baseline;gap:1.1em}
+.fact p{font-size:1.85em;line-height:1.46}
+.fact b{flex:none;white-space:nowrap;font-size:1.43em;color:var(--red)}
+.activity{background:#ffedaa;padding:1.85em 2.1em;display:flex;flex-direction:column;justify-content:space-between;gap:1.1em;box-shadow:.35em .35em 0 var(--ink);border:.12em solid var(--ink)}
+.activity h2{font-size:2.05em}
+.activity button{font-size:1.45em;white-space:nowrap;font-weight:600;border-radius:.2em;padding:.29em .66em}
+.activity p{font-size:1.75em;line-height:1.46}
+.activity .lineup{display:grid;grid-template-columns:6.4em 1fr;gap:.74em .65em}
+.lineup time{font-size:1.64em;line-height:1.6}
+.answer{display:none}
+.revealed .answer{display:block}
+.revealed .lineup{display:none}
+.answer p+p{margin-top:.55em}
+.printonly{display:none}
+@media screen and (max-aspect-ratio: 6/5), screen and (max-width: 760px), screen and (max-height: 490px){
+body{padding:0;justify-content:flex-start;gap:0}
+.deck,.frame,.preview{width:100%;font-size:clamp(10px,1.5vw,14px)}
+.frame{aspect-ratio:auto;padding:2.35em 5.2vw;min-height:calc(100svh - 68px)}
+.preview{min-height:100svh}
+.frame header{flex-wrap:wrap;gap:.8em 1.5em}
+.frame header .brand,.index,.phase{font-size:1.4em}
+.frame .phase{order:3;margin-left:0;width:100%}
+.frame h1{font-size:3.1em;margin-bottom:.4em}
+.frame main{padding:2.7em 0}
+.frame .intro,.row p,.row b{font-size:1.84em}
+.frame footer{font-size:1.48em}
+.row{grid-template-columns:1fr;gap:.3em;padding:1em 0}
+.controls{position:sticky;bottom:0;background:#102e28;padding:10px;gap:.7em;flex-wrap:wrap}
+.controls .hint{display:none}
+.controls button{padding:.3em .7em}
+.panels{grid-template-columns:1fr;gap:2em}
+.facts{gap:1.1em}.activity{padding:1.5em}.activity p{font-size:1.64em}
+}
+@media print{
+body{display:block;background:white;padding:0}
+.deck,.frame,.preview,.js .deck .frame:not(.current){width:296mm;font-size:2.96mm;display:flex}
+.deck{display:block}
+.frame,.preview{height:209mm;aspect-ratio:auto;padding:6em 5em 5.5em}
+.activity{box-shadow:none}.frame .tag{transform:none}
+.revealed .lineup,.lineup{display:grid}
+.answer,.revealed .answer{display:none}
+.revealed .printonly{display:block;font-size:1.65em}#mode{display:none}.switch:before{content:"准备纸笔";font-size:2.05em;font-weight:bold}
+}
+
+.preview .subject{font-size:2em;font-weight:700;display:flex;align-items:center;gap:.75em}
+.preview .subject .mark{width:1.9em}
+.preview h1{font-size:1em;margin:0;letter-spacing:.02em}
+.preview h2.question{font-size:3.8em;line-height:1.24}
+.preview .fact p{font-size:1.82em}
+.preview .activity .lineup{gap:.54em .65em}
+.preview .activity p{font-size:1.68em;line-height:1.4}
+.preview .activity{gap:.9em;padding:1.52em 2em}
+.preview .answer b{display:block;font-size:.92em;color:var(--red)}
+.preview footer{font-size:1.39em;line-height:1.45;padding:.55em .9em;gap:.6em}
+.preview footer button{white-space:nowrap;background:white;padding:.3em .6em}
+.preview .mitprint{display:none}
+#printState{margin-top:.85em;font-size:1.42em;color:var(--muted)}
+#terms{width:min(42rem,94vw);max-height:86svh;padding:1.3rem;border:3px solid var(--ink);background:var(--paper);color:var(--ink);font-size:16px}
+#terms::backdrop{background:#102e28c9}
+#terms .switch{margin-bottom:1em}
+#terms h2{font-size:1.25rem}
+#terms div[lang],#terms p+p{margin-top:1rem}
+#terms button{font-size:1rem;white-space:nowrap}
+@media screen and (max-aspect-ratio:6/5),screen and (max-width:760px),screen and (max-height:490px){
+ .preview .subject{font-size:1.55em}
+ .preview h2.question{font-size:2.8em;margin-bottom:1em}
+ .preview footer{display:block;font-size:1.45em}
+ .preview footer button{display:block;margin-top:.5em}
+ .preview .activity{padding:1.4em}
+ .preview .activity .lineup{grid-template-columns:5.6em 1fr}
+ .preview .activity p{font-size:1.6em}
+}
+@media print{
+ .preview{padding:12mm 13mm 11mm}
+ .preview .mitprint{display:block;font-family:Arial,var(--sans);font-size:8.6pt;line-height:1.16;margin-top:2mm}
+ .preview h2.question{font-size:3.1em}
+ .preview .printonly{font-size:1.43em}
+ .preview .activity .lineup{gap:.35em}
+ .preview .activity{padding:1.25em 1.5em}
+ .preview .activity p,.preview .fact p{font-size:1.62em}
+ .preview footer{font-size:1.21em}
+}
+</style></head>
+<body><article class="frame preview">
+<header><div class="subject"><svg class="mark" aria-hidden="true" viewBox="0 0 42 32" fill="none"><path d="M2 9h27v20H2z" fill="#ffdf7a" stroke="currentColor" stroke-width="2.5" transform="rotate(-9 15 18)"/><path d="M11 2h29v21h-7l-7 6v-6H11z" fill="#fffdf5" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M17 9h17M17 15h10" stroke="currentColor" stroke-width="2.7"/></svg><h1>把笔记讲给别人</h1></div><div class="phase">门边的空椅子　/　AI 辅助 · 虚构情境</div><div class="index">8 分钟免费练习</div></header>
+<main><h2 class="question">换个<span class="tag" style="margin-right:0">“我”</span>，讲同一幕</h2>
+<div class="panels"><div class="facts"><div class="fact"><b class="mono">01</b><p>读书会已经开始。门开了一条缝，一个人抱着书站在门口。</p></div><div class="fact"><b class="mono">02</b><p>靠门的读者把帆布袋从旁边的椅子上挪到脚边。</p></div><div class="fact"><b class="mono">03</b><p>她轻轻拉开那把椅子，指了指书页下方的数字。</p></div><div class="fact"><b class="mono">04</b><p>门口的人坐下，把书翻到第 18 页。朗读声一直没停。</p></div></div><div class="activity">
+<div class="switch"><h2 id="mode">准备纸笔</h2><button class="noprint" aria-expanded="false" aria-controls="model" id="reveal">看示范</button></div>
+<div class="lineup"><time>00–01</time><p>读一遍这四张卡。</p><time>01–03</time><p>暗选门口或门边，圈两个动作。</p>
+<time>03–05</time><p>用“我”写三句，别猜对方心思。</p>
+<time>05–07</time><p>讲、猜角色、重讲各 20 秒。一分钟换人，独练就换角色。</p>
+<time>07–08</time><p>看示范，圈出辨认角色的线索。</p></div>
+<div class="answer" id="model"><p><b>站在门口</b>我赶到时，屋里已经读起来了。有人拉开一把椅子，指给我看书上的页码。我坐下来，翻到第 18 页。</p><p><b>坐在门边</b>我把帆布袋挪到脚边，轻轻拉开椅子，指了指书上的页码。门口那个人坐下了。朗读声一直没停。</p></div></div></div>
+<p class="noprint" id="printState" aria-live="polite">当前打印不含示范，适合先发给练习者。第 7 分钟再点“看示范”。</p>
+<p class="printonly"><b>站在门口　</b>我赶到时，屋里已经读起来了。有人拉开一把椅子，指给我看书上的页码。我坐下来，翻到第 18 页。<br><b>坐在门边　</b>我把帆布袋挪到脚边，轻轻拉开椅子，指了指书上的页码。门口那个人坐下了。朗读声一直没停。</p></main>
+<footer><span>本免费练习采用 MIT 许可，可自由复用、改编、分发和商用，不限场次和人数。复制全部或实质部分时须保留版权及许可声明。许可不含付费 60 分钟课件的使用权。</span><button id="license" class="noprint" aria-haspopup="dialog">MIT 许可全文</button></footer>
+<div class="mitprint">MIT License Copyright (c) 2026 oldwinter Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the &quot;Software&quot;), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</div>
+<dialog id="terms" class="noprint" aria-labelledby="licenseTitle"><div class="switch"><h2 id="licenseTitle">免费练习的 MIT 许可</h2><button id="close">关闭</button></div><p>本免费练习采用 MIT 许可，可自由复用、改编、分发和商用，不限场次和人数。复制全部或实质部分时须保留版权及许可声明。许可不含付费 60 分钟课件的使用权。</p><div lang="en" style="line-height:1.46;font-size:11pt;text-align:left"><p>MIT License</p><p>Copyright (c) 2026 oldwinter</p><p>Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the &quot;Software&quot;), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</p><p>The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.</p><p>THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p></div></dialog></article><script>
+const button=document.getElementById('reveal');
+button.onclick=()=>{
+ const open=document.body.classList.toggle('revealed');
+ button.setAttribute('aria-expanded',String(open));
+ button.textContent=open?'回到步骤':'看示范';
+ document.getElementById('printState').textContent=open?'当前打印包含两段示范。要发无示范版，先点“回到步骤”。':'当前打印不含示范，适合先发给练习者。第 7 分钟再点“看示范”。';
+ document.getElementById('mode').textContent=open?'两种讲法':'准备纸笔';
+};
+const terms=document.getElementById('terms');
+document.getElementById('license').onclick=()=>terms.showModal();
+document.getElementById('close').onclick=()=>terms.close();
+</script></body></html>
