@@ -12,4 +12,4 @@ publish: true
 分类: '[[macOS软件 - fileclass]]'
 ---
 
-[Keyboard Maestro Macros.kmsync](https://drive.google.com/open?id=1-r3o2LSws9LDivT5cWcQ6poKF8fFM5iJ)
+配置文件链接已失效。
